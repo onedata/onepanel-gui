@@ -23,7 +23,7 @@
       </p>
       <p>
         {{tt this "changedModal.text.enableAgreement"}}
-        <a href="https://letsencrypt.org/repository">https://letsencrypt.org/repository</a>.
+        <a class="navigation-link" href="https://letsencrypt.org/repository">https://letsencrypt.org/repository</a>.
       </p>
       <p>
         {{tt this "changedModal.text.enableReloadInfo"}}
@@ -35,7 +35,7 @@
     {{/if}}
   </modal.body>
   <modal.footer class="btn-toolbar">
-    <OneButton @type="default" @onClick={{modal.close}}>
+    <OneButton @onClick={{modal.close}}>
       {{tt this "changedModal.cancel"}}
     </OneButton>
     <OneButton @type="primary" @buttonType="submit" @onClick={{action "submit"}}>

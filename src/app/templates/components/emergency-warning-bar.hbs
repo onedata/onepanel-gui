@@ -21,7 +21,7 @@
         <p>{{tt this "modal.workerMalfunction.opMainMessage"}}</p>
         <ol class="info info-condensed info-gray">
           <li>
-            {{tt this "modal.workerMalfunction.opSuperiorOnezoneBeforeUrl"}}<a class="break-all" href={{onezoneOrigin}}>{{onezoneOrigin}}</a>{{tt this "modal.workerMalfunction.opSuperiorOnezoneAfterUrl"}}
+            {{tt this "modal.workerMalfunction.opSuperiorOnezoneBeforeUrl"}}<a class="break-all navigation-link" href={{onezoneOrigin}}>{{onezoneOrigin}}</a>{{tt this "modal.workerMalfunction.opSuperiorOnezoneAfterUrl"}}
           </li>
           <li>{{tt this "modal.workerMalfunction.opIsNotRunning"}}
             <ul class="info info-condensed info-gray">
@@ -37,7 +37,7 @@
     {{/if}}
   </bar.modal.body>
   <bar.modal.footer class="btn-toolbar">
-    <OneButton @type="default" @onClick={{action bar.modal.close}}>
+    <OneButton @onClick={{action bar.modal.close}}>
       {{tt this "modal.close"}}
     </OneButton>
     {{#unless workerIsUnavailable}}
