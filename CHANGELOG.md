@@ -6,6 +6,7 @@ CHANGELOG
 
 ### Latest changes
 
+* VFS-14077 Fixed always-disabled sign-in button in emergency mode
 * VFS-13669 Added basic whitelabeling for tabs, links, checkboxes, toggles, tags and radio buttons
 * VFS-13750 Removed btn-info class from styles
 * VFS-14013 Improved tooltips for S3 storage backend
