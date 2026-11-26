@@ -1,8 +1,9 @@
 /**
  * A modal that allows accept or cancel storage options modification.
  *
- * @author Michał Borzęcki
+ * @author Michał Borzęcki, Jakub Liput
  * @copyright (C) 2023 ACK CYFRONET AGH
+ * @copyright (C) 2026 Onedata (onedata.org)
  * @license This software is released under the MIT license cited in 'LICENSE.txt'.
  */
 
@@ -61,9 +62,38 @@ export default Component.extend(I18n, {
    */
   warningTexts: computed('warnings', function warningTexts() {
     return [...this.warnings].sort().map((warningType) =>
-      this.t(`warnings.${warningType}`)
+      this.t(`warnings.${warningType}`, {
+        properties: this.notRuntimeMutablePropertiesText,
+      })
     );
   }),
+
+  /**
+   * @type {ComputedProperty<string>}
+   */
+  notRuntimeMutablePropertiesText: computed(
+    'modalOptions.{storageType,notRuntimeMutableProperties}',
+    function notRuntimeMutablePropertiesText() {
+      const { storageType, notRuntimeMutableProperties } = this.modalOptions;
+      return (notRuntimeMutableProperties ?? []).map((propertyName) => {
+        const componentPrefix = 'components.clusterStorageAddForm';
+        const sections = [storageType, 'basic', 'luma'];
+        let label;
+        for (const section of sections) {
+          label = this.t(
+            `${componentPrefix}.fields.${section}.${propertyName}.label`, {}, {
+              defaultValue: null,
+              usePrefix: false,
+            }
+          );
+          if (label) {
+            return String(label);
+          }
+        }
+        return propertyName;
+      }).join(', ');
+    }
+  ),
 
   actions: {
     submit(submitCallback) {

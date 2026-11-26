@@ -6,6 +6,7 @@ CHANGELOG
 
 ### Latest changes
 
+* VFS-13844 Added warning message about unsafe changes in storage backend properties
 * VFS-14077 Fixed always-disabled sign-in button in emergency mode
 * VFS-13669 Added basic whitelabeling for tabs, links, checkboxes, toggles, tags and radio buttons
 * VFS-13750 Removed btn-info class from styles
