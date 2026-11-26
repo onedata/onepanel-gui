@@ -2,8 +2,9 @@
  * Saves storage modified options. Shows acknowledge modal, if some fields are
  * somehow dangerous to modify.
  *
- * @author Michał Borzęcki
+ * @author Michał Borzęcki, Jakub Liput
  * @copyright (C) 2023 ACK CYFRONET AGH
+ * @copyright (C) 2026 Onedata (onedata.org)
  * @license This software is released under the MIT license cited in 'LICENSE.txt'.
  */
 
@@ -22,7 +23,82 @@ import { resolve } from 'rsvp';
 
 const WarningType = Object.freeze({
   Qos: 'qos',
+  NotRuntimeMutable: 'notRuntimeMutable',
 });
+
+const commonRuntimeMutableProperties = [
+  'timeout',
+  'lumaFeed',
+  'lumaFeedUrl',
+  'lumaFeedApiKey',
+  'qosParameters',
+];
+
+// Properties marked with `x-onedata-runtime-mutable` in onepanel-swagger.
+const runtimeMutablePropertiesPerType = {
+  posix: ['rootUid', 'rootGid'],
+  s3: [
+    'accessKey',
+    'secretKey',
+    'signatureVersion',
+    'verifyServerCertificate',
+    'fileMode',
+    'dirMode',
+  ],
+  ceph: ['username', 'key'],
+  cephrados: ['username', 'key'],
+  swift: [
+    'username',
+    'password',
+    'projectName',
+    'userDomainName',
+    'projectDomainName',
+  ],
+  glusterfs: ['transport', 'xlatorOptions', 'uid', 'gid'],
+  nulldevice: [
+    'latencyMin',
+    'latencyMax',
+    'timeoutProbability',
+    'filter',
+    'uid',
+    'gid',
+  ],
+  webdav: [
+    'verifyServerCertificate',
+    'authorizationHeader',
+    'rangeWriteSupport',
+    'connectionPoolSize',
+    'maximumUploadSize',
+    'fileMode',
+    'dirMode',
+    'credentialsType',
+    'credentials',
+    'oauth2IdP',
+    'onedataAccessToken',
+  ],
+  http: [
+    'verifyServerCertificate',
+    'authorizationHeader',
+    'connectionPoolSize',
+    'maxRequestsPerSession',
+    'emulateRangeRead',
+    'maxEmulatedRangeReadFileSize',
+    'fileMode',
+    'credentialsType',
+    'credentials',
+    'oauth2IdP',
+    'onedataAccessToken',
+  ],
+  nfs: [
+    'connectionPoolSize',
+    'dirCache',
+    'readAhead',
+    'autoReconnect',
+    'uid',
+    'gid',
+  ],
+  xrootd: ['fileModeMask', 'dirModeMask', 'credentialsType', 'credentials'],
+};
 
 export default Action.extend({
   modalManager: service(),
@@ -66,6 +142,11 @@ export default Action.extend({
     const { modifiedStorageOptions } = this;
     const warningsToShowBeforeSaving =
       this.getWarningsToShowBeforeSaving(storageBeforeModification);
+    const notRuntimeMutableProperties =
+      this.getNotRuntimeMutableProperties(storageBeforeModification);
+    if (notRuntimeMutableProperties.length) {
+      warningsToShowBeforeSaving.push(WarningType.NotRuntimeMutable);
+    }
 
     const changedStorageOptions = Object.keys(modifiedStorageOptions);
     // Do real persistence only if there is sth to save.
@@ -74,6 +155,8 @@ export default Action.extend({
       await this.modalManager
         .show('save-storage-modification-ack-modal', {
           warnings: warningsToShowBeforeSaving,
+          storageType: storageBeforeModification?.type,
+          notRuntimeMutableProperties,
           onSubmit: () =>
             result.interceptPromise(this.saveStorageModification()),
         }).hiddenPromise;
@@ -141,5 +224,21 @@ export default Action.extend({
     }
 
     return [...warnings];
+  },
+
+  /**
+   * Note: Warning.NotRuntimeMutable is added in separate method, due to additional data
+   * it brings.
+   * @private
+   * @param {ClusterStorage} storageBeforeModification
+   * @returns {Array<string>}
+   */
+  getNotRuntimeMutableProperties(storageBeforeModification) {
+    const runtimeMutableProperties = new Set([
+      ...commonRuntimeMutableProperties,
+      ...(runtimeMutablePropertiesPerType[storageBeforeModification?.type] ?? []),
+    ]);
+    return Object.keys(this.modifiedStorageOptions)
+      .filter((propertyName) => !runtimeMutableProperties.has(propertyName));
   },
 });
